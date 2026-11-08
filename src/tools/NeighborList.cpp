@@ -150,6 +150,21 @@ std::vector<AtomNumber>& NeighborList::getFullAtomList() {
   return fullatomlist_;
 }
 
+NeighborList::pairIDs NeighborList::singleListIndex(const std::size_t nAtoms, const unsigned ipair) {
+  const std::size_t nall = nAtoms * (nAtoms - 1) / 2;
+  const std::size_t ii = nall - 1 - std::size_t(ipair);
+  // 64-bit arithmetic: with more than 2^15 atoms 8*ii does not fit in 32 bits.
+  std::size_t K = std::size_t(std::floor((std::sqrt(8.0 * double(ii) + 1.0) + 1.0) / 2.0));
+  while (K * (K - 1) / 2 > ii) {
+    --K;
+  }
+  while ((K + 1) * K / 2 <= ii) {
+    ++K;
+  }
+  const std::size_t jj = ii - K * (K - 1) / 2;
+  return pairIDs(nAtoms - 1 - K, nAtoms - 1 - jj);
+}
+
 NeighborList::pairIDs NeighborList::getIndexPair(const unsigned ipair) const {
   pairIDs index;
   switch (style_) {
@@ -162,19 +177,7 @@ NeighborList::pairIDs NeighborList::getIndexPair(const unsigned ipair) const {
   }
   break;
   case NNStyle::SingleList: {
-    // 64-bit arithmetic: with more than 2^15 atoms 8*ii does not fit in 32 bits
-    const std::size_t ii = nallpairs_-1-std::size_t(ipair);
-    // K is the largest integer with K*(K-1)/2 <= ii
-    std::size_t K = std::size_t(std::floor((std::sqrt(8.0*double(ii)+1.0)+1.0)/2.0));
-    // guard against rounding in the square root
-    while(K*(K-1)/2>ii) {
-      --K;
-    }
-    while((K+1)*K/2<=ii) {
-      ++K;
-    }
-    const std::size_t jj = ii-K*(K-1)/2;
-    index=pairIDs(nlist0_-1-K,nlist0_-1-jj);
+    index = singleListIndex(nlist0_, ipair);
   }
   }
   return index;

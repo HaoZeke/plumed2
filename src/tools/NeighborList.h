@@ -123,6 +123,10 @@ public:
   std::vector<unsigned> getNeighbors(unsigned i) const;
 /// Get the i-th pair of AtomNumbers from the neighbor list
   pairAtomNumbers getClosePairAtomNumber(unsigned i) const;
+  /// Pair ipair inside one list of nAtoms atoms.
+  /// The triangular index is evaluated in double precision so that
+  /// 8*ii does not wrap in a 32-bit unsigned multiply past 32768 atoms.
+  static pairIDs singleListIndex(std::size_t nAtoms, unsigned ipair);
   struct preparestatus {
     bool firsttime;
     bool invalidateList;
