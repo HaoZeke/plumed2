@@ -489,8 +489,7 @@ std::vector<unsigned> NeighborList::getNeighbors(const unsigned index) const {
       }
     }
   }
-  return neighbors;
-}
+  return neighbors; }
 
 NeighborList::preparestatus NeighborList::prepare(Colvar* const aa,
     bool firsttime,
